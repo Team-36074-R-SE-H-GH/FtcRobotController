@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.AprilTagWebcam;
+import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
 
 @Autonomous(name = "RedSideHiveUpAroundHive", group = "Autonomous")
 public class RedSideHiveUpAroundHive extends LinearOpMode {

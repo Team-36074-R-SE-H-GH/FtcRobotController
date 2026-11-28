@@ -1,5 +1,5 @@
 
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.teleops;
 
 import static java.lang.Math.abs;
 import static java.lang.Math.sqrt;

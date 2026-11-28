@@ -20,14 +20,14 @@
  * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
  * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITEDsdwdw
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
  * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
  * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.testing;
 
 import static java.lang.Math.abs;
 
@@ -37,37 +37,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-//import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.IMU;
+
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
-import java.util.List;
-
-
-import java.util.List;
-
-
+import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 /*
@@ -98,8 +71,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 @Configurable
-@TeleOp(name="ShooterNew", group="Linear OpMode")
-public class ShooterNew extends LinearOpMode {
+@TeleOp(name="Shooter", group="Linear OpMode")
+public class Shooter extends LinearOpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     // Declare OpMode members for each of the 4 motors.
     private ElapsedTime runtime = new ElapsedTime();
@@ -107,20 +80,15 @@ public class ShooterNew extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
+    //private DcMotor shooter = null;
     private DcMotorEx pollen_shooter = null;
     private DcMotor intake = null;
     private CRServo indexer;
 
-    public static double shooterTargetTPS = 1300;
+    // 480cm/s (calculated shooter speed) divided by 30 (circumference of wheel) multiplied by ticks per second (1425.1)
+    public static double pollen_shooterSpeedCmPerSec =  1000;
 
-/*
-    public static double a = 55;
-    //480cm/s divided by circumference of shooter wheel multiplied by ticks per rev
-    public static double b = ((480/30.159289474462014)* a); */
-
-    private IMU imu;
-    //private DcMotor frontLeft, frontRight;
-    //private DcMotor backLeft, backRight;
+    public static double TICKS_PER_Second= 1000;//BILDA 312 RPM motor spec
 
 
 
@@ -131,7 +99,7 @@ public class ShooterNew extends LinearOpMode {
 
 
         // Initialize the hardware variables. Note that the strings used here must correspond
-        // to the names assigned during the robost configuration step on the DS or RC devices.
+        // to the names assigned during the robot configuration step on the DS or RC devices.
         frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
         backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
@@ -150,34 +118,23 @@ public class ShooterNew extends LinearOpMode {
         // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
         // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
         // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
         pollen_shooter.setDirection(DcMotor.Direction.FORWARD);
         pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intake.setDirection(DcMotor.Direction.FORWARD);
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        imu = hardwareMap.get(IMU.class, "imu");
-        imu.initialize(new IMU.Parameters(
-                new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
-                )
-        ));
-        reset_yaw();
-
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
-
-
-
         telemetry.update();
         int intake_state = 0;
         int intake_toggled = 0;
@@ -186,8 +143,6 @@ public class ShooterNew extends LinearOpMode {
 
         waitForStart();
         runtime.reset();
-
-        boolean lastStart = false;
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -200,39 +155,13 @@ public class ShooterNew extends LinearOpMode {
             double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
             double lateral =  gamepad1.left_stick_x;
             double yaw     =  gamepad1.right_stick_x;
-            double rx = gamepad1.right_stick_x;
-            if (gamepad1.start && !lastStart) {
-                imu.resetYaw();
-            }
-            lastStart = gamepad1.start;
-            // Get heading in radians
-            double heading = imu.getRobotYawPitchRollAngles()
-                    .getYaw(AngleUnit.RADIANS);
-            double rotX = lateral * Math.cos(-heading)
-                    - axial * Math.sin(-heading);
-            double rotY = lateral * Math.sin(-heading)
-                    + axial * Math.cos(-heading);
-            rotX *= 1.1;
-            // Normalize motor powers
-            double denominator = Math.max(
-                    Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx),
-                    1.0
-            );
-            double frontLeftPower = (rotY + rotX + rx) / denominator;
-            double backLeftPower = (rotY - rotX + rx) / denominator;
-            double frontRightPower = (rotY - rotX - rx) / denominator;
-            double backRightPower = (rotY + rotX - rx) / denominator;
-            // Set motor powers
-            /*frontLeftDrive.setPower(frontLeftPower);
-            backLeftDrive.setPower(backLeftPower);
-            frontRightDrive.setPower(frontRightPower);
-            backRightDrive.setPower(backRightPower);*/
-            //Telemetry
-            telemetry.addData("Heading (Degrees)",
-                    Math.toDegrees(heading));
-            telemetry.addData("Forward", rotY);
-            telemetry.addData("Strafe", rotX);
-            telemetry.update();
+
+            // Combine the joystick requests for each axis-motion to determine each wheel's power.
+            // Set up a variable for each drive wheel to save the power level for telemetry.
+            double frontLeftPower  = axial + lateral + yaw;
+            double frontRightPower = axial - lateral - yaw;
+            double backLeftPower   = axial - lateral + yaw;
+            double backRightPower  = axial + lateral - yaw;
 
             // Normalize the values so no wheel power exceeds 100%
             // This ensures that the robot maintains the desired motion.
@@ -249,7 +178,7 @@ public class ShooterNew extends LinearOpMode {
             if(gamepad1.right_trigger_pressed&&intake_toggled==0){
                 intake_toggled = 1;
                 if(intake_state == 0){
-                    intake.setPower(1);
+                    intake.setPower(0.7);
 
                     intake_state = 1;
                 }else{
@@ -267,20 +196,19 @@ public class ShooterNew extends LinearOpMode {
                 drive_speed_max = 1;
             }
 
-            /*if(gamepad1.a){
+            if(gamepad1.a){
                 indexer.setPower(0.4);
             }
             else{
                 indexer.setPower(-0.5);
-            }*/
+            }
             if(gamepad1.b){
-                pollen_shooter.setVelocity(shooterTargetTPS);
+                // Converts cm/s -> rev/s -> ticks/s
+                double targetTicksPerSec = (480 /30.1592894745 ) * TICKS_PER_Second;
+                pollen_shooter.setVelocity(pollen_shooterSpeedCmPerSec);
             }
             else{
                 pollen_shooter.setVelocity(0);
-            }
-            if(gamepad1.dpadUpWasPressed()){
-                reset_yaw();
             }
 
             if(gamepad1.left_trigger_pressed){
@@ -317,16 +245,6 @@ public class ShooterNew extends LinearOpMode {
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
             telemetry.addData("Current Max Speed", "%4.2f", drive_speed_max);
-            telemetry.addData("Target TPS", shooterTargetTPS);
-            telemetry.addData("Actual TPS", pollen_shooter.getVelocity());
-            telemetry.addData("Distance to Blue Hive", aprilTagWebcam.distance_to_raised_hive_blue());
             telemetry.update();
         }
-    }
-    void reset_yaw(){
-        imu.resetYaw();
-
-        telemetry.addLine("True North Initialized");
-        telemetry.update();
-    }
-}
+    }}
