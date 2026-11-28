@@ -89,7 +89,7 @@ public class TrueNorth extends LinearOpMode {
     private DcMotor indexer = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    public static double pollenShooterTargetTPS = 1390;
+    public static double pollenShooterTargetTPS = 1375;
     public static double nectarShooterTargetTPS = 1400;
     public static double leftservopos = 0.525;
     public static double rightservopos = 0.475;
