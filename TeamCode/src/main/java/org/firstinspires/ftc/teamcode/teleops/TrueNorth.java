@@ -260,7 +260,7 @@ public class TrueNorth extends LinearOpMode {
             if(gamepad1.b){
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
                 //nectar_shooter.setVelocity(nectarShooterTargetTPS);
-                indexer.setPower(.5);
+                indexer.setPower(1);
             }
             else{
                 pollen_shooter.setVelocity(-0);
@@ -276,12 +276,7 @@ public class TrueNorth extends LinearOpMode {
                 indexer.setPower(-0.8);
                 pollen_shooter.setVelocity(-600);
             }
-            else if(gamepad1.b){
-                indexer.setPower(1);
-            }
-            else{
-                indexer.setPower(0);
-            }
+
             if(gamepad1.left_bumper){
                 left_servo.setPosition(leftservopos);
                 right_servo.setPosition(rightservopos);
