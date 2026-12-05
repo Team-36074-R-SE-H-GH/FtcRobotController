@@ -1,3 +1,10 @@
+/*  This auto is for the red side, When the robot starts facing the hive up part, and faces away
+and the robot shoots, then gets flower closest to it and goes to the other side to shoot and then parks.
+
+Fix Shoot Fun ction
+ */
+
+
 package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
