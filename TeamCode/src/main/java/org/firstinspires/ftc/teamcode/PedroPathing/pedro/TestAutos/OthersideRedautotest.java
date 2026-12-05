@@ -1,4 +1,4 @@
-/*package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
+package org.firstinspires.ftc.teamcode.PedroPathing.pedro.TestAutos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
@@ -133,5 +134,3 @@ public class OthersideRedautotest extends LinearOpMode {
 
 
 }
-
-*/
