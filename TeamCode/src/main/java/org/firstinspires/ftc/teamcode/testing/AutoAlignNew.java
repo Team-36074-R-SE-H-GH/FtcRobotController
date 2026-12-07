@@ -43,7 +43,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 
-import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
+import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 /*
@@ -84,7 +84,6 @@ public class AutoAlignNew extends LinearOpMode {
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
     private DcMotorEx pollen_shooter = null;
-    private DcMotorEx nectar_shooter = null;
     private DcMotor intake = null;
     private DcMotor indexer = null;
     private Servo left_servo = null;
@@ -117,7 +116,6 @@ public class AutoAlignNew extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         pollen_shooter = hardwareMap.get(DcMotorEx.class, "pollen_shooter");
         indexer = hardwareMap.get(DcMotor.class, "indexer");
-        nectar_shooter = hardwareMap.get(DcMotorEx.class, "nectar_shooter");
         right_servo = hardwareMap.get(Servo.class, "right_servo");
         left_servo = hardwareMap.get(Servo.class, "left_servo");
 
@@ -137,12 +135,10 @@ public class AutoAlignNew extends LinearOpMode {
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
         pollen_shooter.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotor.Direction.FORWARD);
-        nectar_shooter.setDirection(DcMotor.Direction.REVERSE);
         pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        nectar_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        nectar_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -259,10 +255,10 @@ public class AutoAlignNew extends LinearOpMode {
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
                 //nectar_shooter.setVelocity(nectarShooterTargetTPS);
                 indexer.setPower(.5);
-            }
-            else{
+            } else if (gamepad1.dpad_left) {
+                indexer.setPower(1);
+            } else{
                 pollen_shooter.setVelocity(-0);
-                nectar_shooter.setVelocity(0);
                 indexer.setPower(-0.8);
             }
             if(gamepad1.dpadUpWasPressed()){
@@ -292,25 +288,40 @@ public class AutoAlignNew extends LinearOpMode {
 
 
 
+
             if(gamepad1.dpad_down){
-                if(aprilTagWebcam.angle_to_raised_hive_blue() < -2){
+                if(aprilTagWebcam.distance_to_raised_hive_blue() == -1 || aprilTagWebcam.angle_to_raised_hive_blue() == -1){
+                    //Do nothing but prevent everything else from occurring
+                }
+                else if(aprilTagWebcam.angle_to_raised_hive_blue() < -4){
                     frontLeftPower = (0.3);
                     backLeftPower = (0.3);
                     frontRightPower = (-0.3);
                     backRightPower = (-0.3);
+                    sleep(10);
                 }
-                else if(aprilTagWebcam.angle_to_raised_hive_blue() > 2){
+                else if(aprilTagWebcam.angle_to_raised_hive_blue() > 4){
                     frontLeftPower = (-0.3);
                     backLeftPower = (-0.3);
                     frontRightPower = (0.3);
                     backRightPower = (0.3);
+                    sleep(10);
                 }
-                else {
-                    frontLeftPower = (0);
-                    backLeftPower = (0);
-                    frontRightPower = (0);
-                    backRightPower = (0);
+                else if(aprilTagWebcam.distance_to_raised_hive_blue() > 51){
+                    frontLeftPower = (-0.3);
+                    backLeftPower = (-0.3);
+                    frontRightPower = (-0.3);
+                    backRightPower = (-0.3);
+                    sleep(10);
                 }
+                else if(aprilTagWebcam.distance_to_raised_hive_blue() < 49) {
+                    frontLeftPower = (0.3);
+                    backLeftPower = (0.3);
+                    frontRightPower = (0.3);
+                    backRightPower = (0.3);
+                    sleep(10);
+                }
+
 
             }
 

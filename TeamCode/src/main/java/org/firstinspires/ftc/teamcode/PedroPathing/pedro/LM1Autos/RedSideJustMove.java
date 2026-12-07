@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
-import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
+import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 
 @Autonomous(name = "RedSideJustMove", group = "Autonomous")
 public class RedSideJustMove extends LinearOpMode {
