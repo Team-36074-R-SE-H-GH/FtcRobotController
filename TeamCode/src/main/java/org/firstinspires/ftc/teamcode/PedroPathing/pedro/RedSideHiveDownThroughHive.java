@@ -168,13 +168,13 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
 
                 WaitMilliseconds(100),
 
-                ShootBall(),
+                ShootBall()
 
-                follow(follower, path2()),
+                /*follow(follower, path2()),
 
                 follow(follower, path3()),
 
-                follow(follower, path4())
+                follow(follower, path4())*/
 
         );
     }
