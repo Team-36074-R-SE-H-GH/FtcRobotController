@@ -89,7 +89,7 @@ public class BlueTeleop extends LinearOpMode {
     private DcMotor indexer = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    public static double pollenShooterTargetTPS = 1480;
+    public static double pollenShooterTargetTPS = 1500;
     public static double leftservopos = 0.4;
     public static double rightservopos = 0.6;
 
@@ -225,9 +225,15 @@ public class BlueTeleop extends LinearOpMode {
                         intake_state = 0;
                 }
 
+            }
+            else if(gamepad1.right_bumper){
+                intake.setPower(-1);
+                intake_state = -1;
+
             }else if(!gamepad1.right_trigger_pressed){
                 intake_toggled = 0;
             }
+
 
 
             //Code for Park Mode (Reduced Speed)
@@ -241,11 +247,11 @@ public class BlueTeleop extends LinearOpMode {
             if(gamepad1.b){
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
 
-                indexer.setPower(1);
+                indexer.setPower(0.7);
             }
             else{
                 pollen_shooter.setVelocity(-0);
-                indexer.setPower(-0.8);
+                indexer.setPower(0);
             }
             //Reset True North
             if(gamepad1.dpadUpWasPressed()){
