@@ -17,7 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.teamcode.teleops.AprilTagWebcam;
+import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 
 @Autonomous(name = "JustMove", group = "Autonomous")
 public class JustMove extends LinearOpMode {
