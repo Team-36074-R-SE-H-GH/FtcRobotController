@@ -8,13 +8,6 @@ Fix Shoot Function
  */
 
 
-
-
-
-
-
-
-
 package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -53,7 +46,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // Shooter target velocity (encoder ticks per second)
+    // Shooter target velocity
     public static double pollenShooterTargetTPS = 1370;
 
     // Starting position
@@ -85,10 +78,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
     private final Pose point4Control1 =
             poseFactory.of(9.4514, 19.7431, 0);
 
-
-    // ----------------------------------
-    // WAIT COMMAND
-    // ----------------------------------
+    // Wait command
 
     public Command WaitMilliseconds(long milliseconds) {
 
@@ -99,10 +89,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                 .setDone(() -> timer.milliseconds() >= milliseconds);
     }
 
-
-    // ----------------------------------
-    // INDEXER FORWARD
-    // ----------------------------------
+    // Indexer forward
 
     public Command runIndexerForward() {
 
@@ -116,10 +103,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                 .requiring(indexer);
     }
 
-
-    // ----------------------------------
-    // INDEXER BACKWARD
-    // ----------------------------------
+    // Indexer backward
 
     public Command runIndexerBackward() {
 
@@ -134,9 +118,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
     }
 
 
-    // ----------------------------------
-    // SHOOT COMMAND
-    // ----------------------------------
+    // Shoot command
 
     public Command ShootBall() {
 
@@ -152,11 +134,15 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                 // Allow shooter to reach speed
                         .setDone(() ->
                                 Math.abs(pollen_shooter.getVelocity()
-                                        - pollenShooterTargetTPS) < 20
+                                        - pollenShooterTargetTPS) < 50
                         ),
+
+                WaitMilliseconds(500),
 
                 // Feed balls into shooter
                 runIndexerForward(),
+
+                WaitMilliseconds(2500),
 
                 // Turn shooter off
                 Command.build()
@@ -172,15 +158,15 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
     }
 
 
-    // ----------------------------------
-    // AUTONOMOUS ROUTINE
-    // ----------------------------------
+    // Auto routine
 
     public Command autoRoutine() {
 
         return sequential(
 
                 follow(follower, path1()),
+
+                WaitMilliseconds(100),
 
                 ShootBall(),
 
@@ -193,10 +179,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         );
     }
 
-
-    // ----------------------------------
-    // RUN AUTONOMOUS
-    // ----------------------------------
+    // Run auto
 
     @Override
     public void runOpMode() {
@@ -216,7 +199,6 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                 DcMotorEx.class, "pollen_shooter"
         );
 
-        // Reset shooter encoder
         pollen_shooter.setMode(
                 DcMotor.RunMode.STOP_AND_RESET_ENCODER
         );
@@ -243,17 +225,16 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         // Start intake after autonomous begins
         intake.setPower(0.7);
 
-        // Start autonomous routine
+        // Start auto
         schedule(autoRoutine());
 
-        // Main loop
         while (opModeIsActive()) {
 
             follower.update();
 
             Scheduler.execute();
 
-            // Robot position
+
             telemetry.addData(
                     "X", follower.pose().x()
             );
@@ -266,7 +247,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                     "Heading", follower.pose().heading()
             );
 
-            // Path information
+            // Path info
             if (follower.currentPath() != null) {
 
                 telemetry.addData(
@@ -288,16 +269,13 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
             telemetry.update();
         }
 
-        // Stop all motors when autonomous ends
+        // Stop motors
         pollen_shooter.setVelocity(0);
         indexer.setPower(0);
         intake.setPower(0);
     }
 
-
-    // ----------------------------------
-    // PATH 1
-    // ----------------------------------
+    // Path 1
 
     public Path path1() {
 
@@ -305,10 +283,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                 .constant(path1);
     }
 
-
-    // ----------------------------------
-    // PATH 2
-    // ----------------------------------
+    // Path 2
 
     public Path path2() {
 
@@ -319,10 +294,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         ).constant(point2);
     }
 
-
-    // ----------------------------------
-    // PATH 3
-    // ----------------------------------
+    // Path 3
 
     public Path path3() {
 
@@ -333,10 +305,7 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         ).linear(point3Start, point3);
     }
 
-
-    // ----------------------------------
-    // PATH 4
-    // ----------------------------------
+    // Path 4
 
     public Path path4() {
 
