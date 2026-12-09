@@ -98,7 +98,8 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setExecute(() -> indexer.setPower(0.4))
-                .setDone(() -> timer.seconds() >= 1)
+                .setDone(() -> indexer.getPower()>.4)
+                //  .setDone(() -> timer.seconds() >= 1)
                 .setEnd(endCondition -> indexer.setPower(0))
                 .requiring(indexer);
     }
@@ -112,7 +113,8 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setExecute(() -> indexer.setPower(-0.4))
-                .setDone(() -> timer.seconds() >= 1)
+                .setDone(() -> indexer.getPower()>.4)
+                //  .setDone(() -> timer.seconds() >= 1)
                 .setEnd(endCondition -> indexer.setPower(0))
                 .requiring(indexer);
     }
@@ -169,11 +171,11 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
 
                 WaitMilliseconds(100),
 
-                ShootBall()
+                ShootBall(),
 
-                /*follow(follower, path2()),
+                follow(follower, path2())
 
-                follow(follower, path3()),
+                /*follow(follower, path3()),
 
                 follow(follower, path4())*/
 
