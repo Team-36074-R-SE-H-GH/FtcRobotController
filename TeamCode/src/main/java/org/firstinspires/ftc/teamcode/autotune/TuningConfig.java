@@ -84,10 +84,13 @@ public class TuningConfig {
     /**
      * Target speed for the velocity tuner in RPM.
      * Set this to the RPM you want to tune around (e.g. your shooting speed).
-     * Converted to ticks/sec internally using TICKS_PER_REV:
+     * Converted to ticks/sec internally using TICKS_PER_REV
+     *
+     *
+     *
      *   ticks/sec = (TARGET_RPM * TICKS_PER_REV) / 60.0
      */
-    public static double TARGET_RPM = 3124.49;
+    public static double TARGET_RPM = 3450;
 
     /**
      * Relay deadband for the velocity tuner in RPM.
