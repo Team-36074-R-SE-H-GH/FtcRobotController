@@ -175,6 +175,7 @@ public class Shooter extends LinearOpMode {
                 backLeftPower   /= max;
                 backRightPower  /= max;
             }
+            //Code for Toggle and Reversal of Intake
             if(gamepad1.right_trigger_pressed&&intake_toggled==0){
                 intake_toggled = 1;
                 if(intake_state == 0){
@@ -195,7 +196,6 @@ public class Shooter extends LinearOpMode {
             } else {
                 drive_speed_max = 1;
             }
-
             if(gamepad1.a){
                 indexer.setPower(0.4);
             }

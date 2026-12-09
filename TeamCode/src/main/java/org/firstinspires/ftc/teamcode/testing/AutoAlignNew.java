@@ -254,12 +254,12 @@ public class AutoAlignNew extends LinearOpMode {
             if(gamepad1.b){
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
                 //nectar_shooter.setVelocity(nectarShooterTargetTPS);
-                indexer.setPower(.5);
+                indexer.setPower(1);
             } else if (gamepad1.dpad_left) {
                 indexer.setPower(1);
             } else{
                 pollen_shooter.setVelocity(-0);
-                indexer.setPower(-0.8);
+                indexer.setPower(-1);
             }
             if(gamepad1.dpadUpWasPressed()){
                 reset_yaw();
