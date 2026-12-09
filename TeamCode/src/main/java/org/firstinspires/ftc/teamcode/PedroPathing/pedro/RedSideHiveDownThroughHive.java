@@ -1,7 +1,7 @@
 /*  This auto is for the red side, When the robot starts facing the hive up part, and faces away
 and the robot shoots, then gets flower closest to it and goes to the other side to shoot and then parks.
 
-Fix Shoot Fun ction
+Fix Shoot Function
  */
 
 
@@ -57,7 +57,8 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setExecute(() -> indexer.setPower(0.4))
-                .setDone(() -> timer.seconds() >= 1)
+                .setDone(() -> indexer.getPower()>.4)
+              //  .setDone(() -> timer.seconds() >= 1)
                 .setEnd(endCondition -> indexer.setPower(0))
                 .requiring(indexer);
     }
