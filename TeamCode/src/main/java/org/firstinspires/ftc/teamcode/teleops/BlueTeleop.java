@@ -143,6 +143,7 @@ public class BlueTeleop extends LinearOpMode {
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        //Info for TrueNorth system, and initial yaw reset
         imu = hardwareMap.get(IMU.class, "imu");
         imu.initialize(new IMU.Parameters(
                 new RevHubOrientationOnRobot(
@@ -180,6 +181,9 @@ public class BlueTeleop extends LinearOpMode {
             if (gamepad1.start && !lastStart) {
                 imu.resetYaw();
             }
+            //Math for TrueNorth system, we are taking the heading and applying sin and cos then
+            //multiplying those values to our motors to make it so that up is always our driver's
+            //forward, right is our driver's right, so on
             lastStart = gamepad1.start;
             double heading = imu.getRobotYawPitchRollAngles()
                     .getYaw(AngleUnit.RADIANS);
@@ -212,7 +216,7 @@ public class BlueTeleop extends LinearOpMode {
 
 
 
-            //Code for Toggling of the Intake
+            //Code for toggling of the intake
             if(gamepad1.right_trigger_pressed&&intake_toggled==0){
                 intake_toggled = 1;
                 if(intake_state == 0){
@@ -253,6 +257,7 @@ public class BlueTeleop extends LinearOpMode {
                 pollen_shooter.setVelocity(-0);
                 indexer.setPower(0);
             }
+
             //Reset True North
             if(gamepad1.dpadUpWasPressed()){
                 reset_yaw();
@@ -262,6 +267,7 @@ public class BlueTeleop extends LinearOpMode {
                 indexer.setPower(-0.8);
                 pollen_shooter.setVelocity(-600);
             }
+
             //Code for Flower Extractor
             if(gamepad1.left_bumper){
                 left_servo.setPosition(leftservopos);
@@ -276,7 +282,9 @@ public class BlueTeleop extends LinearOpMode {
 
             //Code for Auto Alignment and Auto Distance from Hive BLUE
             if(gamepad1.left_trigger_pressed){
-                if(aprilTagWebcam.distance_to_raised_hive_blue() == -1 || aprilTagWebcam.angle_to_raised_hive_blue() == -1){
+                if(aprilTagWebcam.distance_to_raised_hive_blue() == -1 ||
+                        aprilTagWebcam.angle_to_raised_hive_blue() == -1){
+
                     //Do nothing but prevent everything else from occurring
                 }
                 else if(aprilTagWebcam.angle_to_raised_hive_blue() < -4){
@@ -316,6 +324,7 @@ public class BlueTeleop extends LinearOpMode {
             frontRightDrive.setPower(frontRightPower*drive_speed_max);
             backLeftDrive.setPower(backLeftPower*drive_speed_max);
             backRightDrive.setPower(backRightPower*drive_speed_max);
+
             //Telemetry Yayyyyy
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
