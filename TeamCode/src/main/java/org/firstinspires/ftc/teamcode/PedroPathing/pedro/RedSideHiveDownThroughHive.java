@@ -133,8 +133,9 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                         )
                 // Allow shooter to reach speed
                         .setDone(() ->
-                                Math.abs(pollen_shooter.getVelocity()
-                                        - pollenShooterTargetTPS) < 50
+                                Math.abs(pollenShooterTargetTPS
+                                        - pollen_shooter.getVelocity())
+                               < 50
                         ),
 
                 WaitMilliseconds(500),
