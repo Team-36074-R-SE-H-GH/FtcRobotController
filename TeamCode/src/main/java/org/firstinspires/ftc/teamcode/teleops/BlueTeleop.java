@@ -89,7 +89,7 @@ public class BlueTeleop extends LinearOpMode {
     private DcMotor indexer = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    public static double pollenShooterTargetTPS = 1500;
+    public static double pollenShooterTargetTPS = 1720;
     public static double leftservopos = 0.4;
     public static double rightservopos = 0.6;
 
@@ -137,7 +137,7 @@ public class BlueTeleop extends LinearOpMode {
         indexer.setDirection(DcMotor.Direction.REVERSE);
         pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -213,22 +213,16 @@ public class BlueTeleop extends LinearOpMode {
                 backRightPower  /= max;
             }
 
-
-
-
             //Code for toggling of the intake
-            if(gamepad1.right_trigger_pressed&&intake_toggled==0){
+            if (gamepad1.right_trigger_pressed&&intake_toggled==0) {
                 intake_toggled = 1;
-                if(intake_state == 0){
-                        intake.setPower(1);
-
-                        intake_state = 1;
-                    }else{
-                        intake.setPower(0);
-
-                        intake_state = 0;
+                if (intake_state == 0) {
+                    intake.setPower(1);
+                    intake_state = 1;
+                } else {
+                    intake.setPower(0);
+                    intake_state = 0;
                 }
-
             }
             else if(gamepad1.right_bumper){
                 intake.setPower(-1);
@@ -238,8 +232,6 @@ public class BlueTeleop extends LinearOpMode {
                 intake_toggled = 0;
             }
 
-
-
             //Code for Park Mode (Reduced Speed)
             if (gamepad1.left_stick_button){
                 drive_speed_max = 0.25;
@@ -248,12 +240,10 @@ public class BlueTeleop extends LinearOpMode {
             }
 
             //Shooter Code that should work
-            if(gamepad1.b){
+            if (gamepad1.b) {
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
-
                 indexer.setPower(0.7);
-            }
-            else{
+            } else {
                 pollen_shooter.setVelocity(-0);
                 indexer.setPower(0);
             }
@@ -278,7 +268,6 @@ public class BlueTeleop extends LinearOpMode {
                 left_servo.setPosition(1);
                 right_servo.setPosition(0);
             }
-
 
             //Code for Auto Alignment and Auto Distance from Hive BLUE
             if(gamepad1.left_trigger_pressed){
@@ -317,7 +306,6 @@ public class BlueTeleop extends LinearOpMode {
                 }
 
             }
-
 
             // Set Calculated Wheel Power
             frontLeftDrive.setPower(frontLeftPower*drive_speed_max);
