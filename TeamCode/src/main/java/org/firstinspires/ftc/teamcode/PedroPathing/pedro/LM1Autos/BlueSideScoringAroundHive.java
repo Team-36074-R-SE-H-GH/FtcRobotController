@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.PedroPathing.pedro.LM1Autos;
+/*package org.firstinspires.ftc.teamcode.PedroPathing.pedro.LM1Autos;
 
 import com.pedropathing.api.Paths;
 
@@ -38,15 +38,17 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(82.8671, 130.1955, 90);
-    private final Pose path1 = poseFactory.of(82.4691, 11.5211, -90);
-    private final Pose path1Control1 = poseFactory.of(141.5, 69.8544, 0);
-    private final Pose point2Start = poseFactory.of(82.4691, 11.5211, -90);
-    private final Pose point2 = poseFactory.of(96.2155, 11.6807, -90);
-    private final Pose point3Start = poseFactory.of(96.2155, 11.6807, -90);
-    private final Pose point3 = poseFactory.of(82.2162, 12.2869, -90);
-    private final Pose point4 = poseFactory.of(126.1202, 28.2091, -160.0663);
-    // Autonomous routine
+    private final Pose start = poseFactory.of(84.3597, 130.5935, -270);
+    private final Pose path1 = poseFactory.of(82.1705, 8.3368, 270);
+    private final Pose path1Control1 = poseFactory.of(58.3115, 88.6614, 0);
+    private final Pose point2Start = poseFactory.of(82.1705, 8.3368, 270);
+    private final Pose point2 = poseFactory.of(81.857, 13.9287, 270);
+    private final Pose point3Start = poseFactory.of(81.857, 13.9287, 270);
+    private final Pose point3 = poseFactory.of(94.5764, 14.0573, 270);
+    private final Pose point4 = poseFactory.of(94.5894, 11.2429, -89.7358);
+    private final Pose point5 = poseFactory.of(94.7199, 17.8432, -91.1333);
+    private final Pose point6 = poseFactory.of(130.0698, 20.7932, -175.2297);
+
     public Command runIndexerForward() {
 
         return Command.build()
@@ -62,7 +64,7 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     }
     public Command startPollenShooter(){
         return Command.build()
-                .setStart(() -> pollen_shooter.setVelocity(1390))
+                .setStart(() -> pollen_shooter.setVelocity(1700))
                 .setDone(() -> true);
     }
     public Command stopPollenShooter(){
@@ -146,22 +148,19 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 startPollenShooter(),
-                wait_time(5),
+                wait_time(1.75),
                 runIndexerForward(),
                 wait_time(6),
                 stopPollenShooter(),
-                follow(follower, path1()),
                 moveflowerthingdown(),
+                follow(follower, path1()),
                 follow(follower, path2()),
-                wait_time(6),
                 follow(follower, path3()),
                 moveflowerthingup(),
-                wait_until_tippedba(),
                 startPollenShooter(),
-                wait_time(5),
+                wait_time(1),
                 runIndexerForward(),
-                wait_time(7),
-                stopPollenShooter(),
+                wait_time(6),
                 follow(follower, path4())
 
         );
@@ -219,6 +218,16 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     }
 
     public Path path4() {
-        return Paths.line(point3, point4).reverseTangent();
+        return Paths.line(point3, point4).tangent();
+    }
+
+    public Path path5() {
+        return Paths.line(point4, point5).reverseTangent();
+    }
+
+    public Path path6() {
+        return Paths.line(point5, point6).reverseTangent();
     }
 }
+
+ */

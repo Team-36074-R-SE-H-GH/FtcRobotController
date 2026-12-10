@@ -9,6 +9,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -53,19 +54,19 @@ public class BlueSideDownThroughHive extends LinearOpMode {
     public Command runIndexerForward() {
 
         return Command.build()
-                .setStart(() -> indexer.setPower(0.8))
+                .setStart(() -> indexer.setPower(-0.8))
                 .setDone(() -> true);
 
     }
     public Command runIndexerBackward() {
 
         return Command.build()
-                .setStart(() -> indexer.setPower(-0.8))
+                .setStart(() -> indexer.setPower(0.8))
                 .setDone(() -> true);
     }
     public Command startPollenShooter(){
         return Command.build()
-                .setStart(() -> pollen_shooter.setVelocity(1390))
+                .setStart(() -> pollen_shooter.setVelocity(1600))
                 .setDone(() -> true);
     }
     public Command stopPollenShooter(){
@@ -150,20 +151,22 @@ public class BlueSideDownThroughHive extends LinearOpMode {
         return sequential(
                 wait_until_tippedba(),
                 startPollenShooter(),
-                wait_time(5),
+                wait_time(4),
                 runIndexerForward(),
                 wait_time(6),
                 stopPollenShooter(),
                 follow(follower, path1()),
                 moveflowerthingdown(),
                 follow(follower, path2()),
-                follow(follower, path3()),
-                wait_time(5),
+                race(
+                        follow(follower, path3()),
+                        wait_time(1)
+                        ),
                 follow(follower, path4()),
                 moveflowerthingup(),
                 wait_until_tippedbs(),
                 startPollenShooter(),
-                wait_time(5),
+                wait_time(4),
                 runIndexerForward(),
                 wait_time(7),
                 stopPollenShooter(),
