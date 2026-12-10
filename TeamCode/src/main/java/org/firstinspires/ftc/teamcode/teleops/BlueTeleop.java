@@ -89,7 +89,7 @@ public class BlueTeleop extends LinearOpMode {
     private DcMotor indexer = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    public static double pollenShooterTargetTPS = 1720;
+    public static double pollenShooterTargetTPS = 1500;
     public static double leftservopos = 0.4;
     public static double rightservopos = 0.6;
 
