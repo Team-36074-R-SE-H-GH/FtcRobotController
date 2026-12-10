@@ -98,7 +98,8 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setExecute(() -> indexer.setPower(0.4))
-                .setDone(() -> timer.seconds() >= 1)
+                .setDone(() -> indexer.getPower()>.4)
+                //  .setDone(() -> timer.seconds() >= 1)
                 .setEnd(endCondition -> indexer.setPower(0))
                 .requiring(indexer);
     }
@@ -112,7 +113,8 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setExecute(() -> indexer.setPower(-0.4))
-                .setDone(() -> timer.seconds() >= 1)
+                .setDone(() -> indexer.getPower()>.4)
+                //  .setDone(() -> timer.seconds() >= 1)
                 .setEnd(endCondition -> indexer.setPower(0))
                 .requiring(indexer);
     }
@@ -133,8 +135,9 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
                         )
                 // Allow shooter to reach speed
                         .setDone(() ->
-                                Math.abs(pollen_shooter.getVelocity()
-                                        - pollenShooterTargetTPS) < 50
+                                Math.abs(pollenShooterTargetTPS
+                                        - pollen_shooter.getVelocity())
+                               < 50
                         ),
 
                 WaitMilliseconds(500),
@@ -170,11 +173,11 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
 
                 ShootBall(),
 
-                follow(follower, path2()),
+                follow(follower, path2())
 
-                follow(follower, path3()),
+                /*follow(follower, path3()),
 
-                follow(follower, path4())
+                follow(follower, path4())*/
 
         );
     }
