@@ -28,6 +28,8 @@ public class ExampleAuto extends LinearOpMode {
         private DcMotor shooter = null;
         private CRServo indexer;
         private DcMotor intake = null;
+        private Servo left_servo;
+        private Servo right_servo;
         AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
         private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -52,7 +54,7 @@ public class ExampleAuto extends LinearOpMode {
        }
        public Command startPollenShooter(){
            return Command.build()
-                   .setStart(() -> pollen_shooter.setVelocity(1390))
+                   .setStart(() -> pollen_shooter.setVelocity(1580))
                    .setDone(() -> true);
        }
        public Command stopPollenShooter(){
@@ -126,6 +128,14 @@ public class ExampleAuto extends LinearOpMode {
                    .requiring(seconds);
 
        }
+       public Command WaitMilliseconds(long milliseconds) {
+
+               ElapsedTime timer = new ElapsedTime();
+
+               return Command.build()
+                       .setStart(() -> timer.reset())
+                       .setDone(() -> timer.milliseconds() >= milliseconds);
+           }
 
 
     public Command autoRoutine() {
