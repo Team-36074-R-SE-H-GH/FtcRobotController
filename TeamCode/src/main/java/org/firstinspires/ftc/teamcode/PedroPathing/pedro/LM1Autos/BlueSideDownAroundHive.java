@@ -38,15 +38,16 @@ public class BlueSideDownAroundHive extends LinearOpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(78.4887, 9.1941, 270);
-    private final Pose path1 = poseFactory.of(78.3892, 16.6955, 270);
-    private final Pose point2Start = poseFactory.of(78.3892, 16.6955, -90);
-    private final Pose point2 = poseFactory.of(94.8309, 16.6534, -90);
-    private final Pose point3 = poseFactory.of(94.7609, 9.7586, -90.5822);
-    private final Pose point4Start = poseFactory.of(94.7609, 9.7586, -90);
+    private final Pose start = poseFactory.of(80.9764, 8.7961, 270);
+    private final Pose path1 = poseFactory.of(80.7859, 14.6487, 270);
+    private final Pose point2Start = poseFactory.of(80.7859, 14.6487, -90);
+    private final Pose point2 = poseFactory.of(94.4329, 18.4445, -90);
+    private final Pose point3 = poseFactory.of(94.5618, 12.4454, -88.7686);
+    private final Pose point4Start = poseFactory.of(94.5618, 12.4454, -90);
     private final Pose point4 = poseFactory.of(83.5618, 129.3459, -90);
     private final Pose point4Control1 = poseFactory.of(141.5, 100.3038, 0);
     private final Pose point5 = poseFactory.of(131.113, 46.986, 120.0004);
+
 
     // Autonomous routine
     public Command runIndexerForward() {
@@ -150,8 +151,9 @@ public class BlueSideDownAroundHive extends LinearOpMode {
                 wait_time(6),
                 stopPollenShooter(),
                 follow(follower, path1()),
-                moveflowerthingdown(),
                 follow(follower, path2()),
+                moveflowerthingdown(),
+                wait_time(3),
                 race(
                         follow(follower, path3()),
                         wait_time(1)

@@ -39,9 +39,9 @@ public class BlueSideDownThroughHive extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
 
-    private final Pose start = poseFactory.of(77.7598, 8.5904, -90);
-    private final Pose path1 = poseFactory.of(77.3942, 22.5665, -90);
-    private final Pose point2Start = poseFactory.of(77.3942, 22.5665, -90);
+    private final Pose start = poseFactory.of(81.6406, 9.0879, -90);
+    private final Pose path1 = poseFactory.of(81.7498, 17.1219, -90);
+    private final Pose point2Start = poseFactory.of(81.7498, 17.1219, -90);
     private final Pose point2 = poseFactory.of(93.3973, 22.0728, -90);
     private final Pose point3Start = poseFactory.of(93.3973, 22.0728, -90);
     private final Pose point3 = poseFactory.of(93.5034, 12.3366, 270);
