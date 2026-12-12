@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
+package org.firstinspires.ftc.teamcode.PedroPathing.pedro.LM1Autos;
 
 import com.pedropathing.api.Paths;
 
@@ -19,10 +19,11 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 
-@Autonomous(name = "BlueSideScoringAroundHive", group = "Autonomous")
-public class BlueSideScoringAroundHive extends LinearOpMode {
+@Autonomous(name = "RedSideHiveUpAroundHive", group = "Autonomous")
+public class RedSideHiveUpAroundHive extends LinearOpMode {
 
     private Follower follower;
     private DcMotor shooter = null;
@@ -31,14 +32,21 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(82.8671, 130.1955, 90);
-    private final Pose path1 = poseFactory.of(82.4691, 11.5211, -90);
-    private final Pose path1Control1 = poseFactory.of(141.5, 69.8544, 0);
-    private final Pose point2Start = poseFactory.of(82.4691, 11.5211, -90);
-    private final Pose point2 = poseFactory.of(96.2155, 11.6807, -90);
-    private final Pose point3Start = poseFactory.of(96.2155, 11.6807, -90);
-    private final Pose point3 = poseFactory.of(82.2162, 12.2869, -90);
-    private final Pose point4 = poseFactory.of(126.1202, 28.2091, -160.0663);
+    private final Pose start = poseFactory.of(57.4337, 9.4337, 90);
+    private final Pose path1 = poseFactory.of(15.2756, 47.4693, 180);
+    private final Pose path1Control1 = poseFactory.of(47.074, 45.7891, 0);
+    private final Pose path1Segment1Start = poseFactory.of(15.2756, 47.4693, 90);
+    private final Pose path1Segment1End = poseFactory.of(15.2756, 47.4693, 180);
+    private final Pose path1Segment2Start = poseFactory.of(15.2756, 47.4693, 180);
+    private final Pose path1Segment2End = poseFactory.of(15.2756, 47.4693, 180);
+    private final Pose point2 = poseFactory.of(24.4013, 47.2257, 178.4704);
+    private final Pose point3 = poseFactory.of(57.6779, 126.5631, -270);
+    private final Pose point3Control1 = poseFactory.of(32.8113, 56.718, 0);
+    private final Pose point3Control2 = poseFactory.of(20.8304, 119.7622, 0);
+    private final Pose point3Control3 = poseFactory.of(34.9404, 105.4979, 0);
+    private final Pose point3Segment2Start = poseFactory.of(57.6779, 126.5631, -91.6624);
+    private final Pose point3Segment2End = poseFactory.of(57.6779, 126.5631, 90);
+    private final Pose point4 = poseFactory.of(11.2486, 116.9195, 11.7338);
 
 
 
@@ -116,15 +124,18 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                wait_until_tippedbs(),
+                ShootBall(),
+                ShootBall(),
+                ShootBall(),
                 ShootBall(),
                 follow(follower, path1()),
                 follow(follower, path2()),
                 follow(follower, path3()),
                 ShootBall(),
+                ShootBall(),
+                ShootBall(),
+                ShootBall(),
                 follow(follower, path4())
-
-
         );
     }
 
@@ -163,15 +174,15 @@ public class BlueSideScoringAroundHive extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1).heading(Interpolator.piecewise().until(0.7, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(1, Interpolator.linear(path1Segment2Start, path1Segment2End)));
     }
 
     public Path path2() {
-        return Paths.line(point2Start, point2).linear(point2Start, point2);
+        return Paths.line(path1, point2).reverseTangent();
     }
 
     public Path path3() {
-        return Paths.line(point3Start, point3).linear(point3Start, point3);
+        return Paths.curve(point2, point3Control1, point3Control2, point3Control3, point3).heading(Interpolator.piecewise().until(0.3, Interpolator.tangent.reverse()).until(1, Interpolator.linear(point3Segment2Start, point3Segment2End)));
     }
 
     public Path path4() {

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
+package org.firstinspires.ftc.teamcode.PedroPathing.pedro.LM1Autos;
 
 import com.pedropathing.api.Paths;
 
@@ -18,11 +18,11 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 
-
-@Autonomous(name = "BlueSideAudienceThroughHive", group = "Autonomous")
-public class BlueSideAudienceThroughHive extends LinearOpMode {
+@Autonomous(name = "BlueSideScoringAroundHive", group = "Autonomous")
+public class BlueSideScoringAroundHive extends LinearOpMode {
 
     private Follower follower;
     private DcMotor shooter = null;
@@ -31,16 +31,14 @@ public class BlueSideAudienceThroughHive extends LinearOpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-
-    private final Pose start = poseFactory.of(79.75, 16.75, -90);
-    private final Pose path1 = poseFactory.of(88.141, 14.6058, -90);
-    private final Pose point2Start = poseFactory.of(88.141, 14.6058, 0);
-    private final Pose point2 = poseFactory.of(85.1382, 126.3569, 95);
-    private final Pose point2Control1 = poseFactory.of(52.9233, 38.679, 0);
-    private final Pose point2Control2 = poseFactory.of(81.0988, 114.2349, 0);
-    private final Pose point2Control3 = poseFactory.of(68.2623, 97.8161, 0);
-    private final Pose point3 = poseFactory.of(129.6247, 26.9642, 101.0297);
-    private final Pose point3Control1 = poseFactory.of(117.6181, 88.5619, 0);
+    private final Pose start = poseFactory.of(82.8671, 130.1955, 90);
+    private final Pose path1 = poseFactory.of(82.4691, 11.5211, -90);
+    private final Pose path1Control1 = poseFactory.of(141.5, 69.8544, 0);
+    private final Pose point2Start = poseFactory.of(82.4691, 11.5211, -90);
+    private final Pose point2 = poseFactory.of(96.2155, 11.6807, -90);
+    private final Pose point3Start = poseFactory.of(96.2155, 11.6807, -90);
+    private final Pose point3 = poseFactory.of(82.2162, 12.2869, -90);
+    private final Pose point4 = poseFactory.of(126.1202, 28.2091, -160.0663);
 
 
 
@@ -118,12 +116,15 @@ public class BlueSideAudienceThroughHive extends LinearOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                wait_until_tippedba(),
+                wait_until_tippedbs(),
                 ShootBall(),
                 follow(follower, path1()),
                 follow(follower, path2()),
+                follow(follower, path3()),
                 ShootBall(),
-                follow(follower, path3())
+                follow(follower, path4())
+
+
         );
     }
 
@@ -162,14 +163,18 @@ public class BlueSideAudienceThroughHive extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1).linear(start, path1);
     }
 
     public Path path2() {
-        return Paths.curve(point2Start, point2Control1, point2Control2, point2Control3, point2).linear(point2Start, point2);
+        return Paths.line(point2Start, point2).linear(point2Start, point2);
     }
 
     public Path path3() {
-        return Paths.curve(point2, point3Control1, point3).reverseTangent();
+        return Paths.line(point3Start, point3).linear(point3Start, point3);
+    }
+
+    public Path path4() {
+        return Paths.line(point3, point4).reverseTangent();
     }
 }

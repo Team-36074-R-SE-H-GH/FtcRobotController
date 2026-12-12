@@ -20,27 +20,29 @@
  * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
  * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * DAMAGES (INCLUDING, BUT NOT LIMITEDsdwdw
  * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
  * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.testing;
 
 import static java.lang.Math.abs;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+//import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.AprilTagWebcam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 /*
@@ -70,19 +72,26 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
  * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
-
-@TeleOp(name="MyCodeIsKindaHomeless", group="Linear OpMode")
-public class MyCodeIsKindaHomeless extends LinearOpMode {
-     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
+@Configurable
+@TeleOp(name="ShooterNew", group="Linear OpMode")
+public class ShooterNew extends LinearOpMode {
+    AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     // Declare OpMode members for each of the 4 motors.
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor frontLeftDrive = null;
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
-    private DcMotor shooter = null;
+    private DcMotorEx pollen_shooter = null;
     private DcMotor intake = null;
     private CRServo indexer;
+
+    public static double shooterTargetTPS = 1300;
+
+/*
+    public static double a = 55;
+    //480cm/s divided by circumference of shooter wheel multiplied by ticks per rev
+    public static double b = ((480/30.159289474462014)* a); */
 
     private IMU imu;
     //private DcMotor frontLeft, frontRight;
@@ -97,14 +106,14 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
 
 
         // Initialize the hardware variables. Note that the strings used here must correspond
-        // to the names assigned during the robot configuration step on the DS or RC devices.
+        // to the names assigned during the robost configuration step on the DS or RC devices.
         frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
         backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
-        intake = hardwareMap.get(DcMotor.class, "intake_motor");
-        shooter = hardwareMap.get(DcMotor.class, "shooter");
-        indexer = hardwareMap.get(CRServo.class, "indexer");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        pollen_shooter = hardwareMap.get(DcMotorEx.class, "pollen_shooter");
+        //indexer = hardwareMap.get(CRServo.class, "indexer");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -116,11 +125,13 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
         // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
         // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
         // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
-        frontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
-        backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
-        shooter.setDirection(DcMotor.Direction.FORWARD);
+        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        pollen_shooter.setDirection(DcMotor.Direction.FORWARD);
+        pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setDirection(DcMotor.Direction.FORWARD);
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -134,16 +145,14 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
                         RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
                 )
         ));
-        imu.resetYaw();
-
-
-
-        telemetry.addLine("True North Initialized");
-        telemetry.update();
+        reset_yaw();
 
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
+
+
+
         telemetry.update();
         int intake_state = 0;
         int intake_toggled = 0;
@@ -163,9 +172,9 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
 
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
-            double axial = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
-            double lateral = gamepad1.left_stick_x;
-            double yaw = gamepad1.right_stick_x;
+            double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
+            double lateral =  gamepad1.left_stick_x;
+            double yaw     =  gamepad1.right_stick_x;
             double rx = gamepad1.right_stick_x;
             if (gamepad1.start && !lastStart) {
                 imu.resetYaw();
@@ -189,10 +198,10 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
             double frontRightPower = (rotY - rotX - rx) / denominator;
             double backRightPower = (rotY + rotX - rx) / denominator;
             // Set motor powers
-            frontLeftDrive.setPower(frontLeftPower);
+            /*frontLeftDrive.setPower(frontLeftPower);
             backLeftDrive.setPower(backLeftPower);
             frontRightDrive.setPower(frontRightPower);
-            backRightDrive.setPower(backRightPower);
+            backRightDrive.setPower(backRightPower);*/
             //Telemetry
             telemetry.addData("Heading (Degrees)",
                     Math.toDegrees(heading));
@@ -207,114 +216,92 @@ public class MyCodeIsKindaHomeless extends LinearOpMode {
             max = Math.max(max, abs(backRightPower));
 
             if (max > 1.0) {
-                frontLeftPower /= max;
+                frontLeftPower  /= max;
                 frontRightPower /= max;
-                backLeftPower /= max;
-                backRightPower /= max;
+                backLeftPower   /= max;
+                backRightPower  /= max;
             }
-            if (gamepad1.right_trigger_pressed && intake_toggled == 0) {
+            if(gamepad1.right_trigger_pressed&&intake_toggled==0){
                 intake_toggled = 1;
-                if (intake_state == 0) {
-                    intake.setPower(0.7);
+                if(intake_state == 0){
+                    intake.setPower(1);
 
                     intake_state = 1;
-                } else {
+                }else{
                     intake.setPower(0);
 
                     intake_state = 0;
                 }
 
-            } else if (!gamepad1.right_trigger_pressed) {
+            }else if(!gamepad1.right_trigger_pressed){
                 intake_toggled = 0;
             }
-            if (gamepad1.left_stick_button) {
+            if (gamepad1.left_stick_button){
                 drive_speed_max = 0.25;
             } else {
                 drive_speed_max = 1;
             }
 
-            if (gamepad1.b) {
+            /*if(gamepad1.a){
+                indexer.setPower(0.4);
+            }
+            else{
                 indexer.setPower(-0.5);
-                sleep(100);
-                shooter.setPower(1);
-                sleep(500);
-                indexer.setPower(1);
-                sleep(100);
-
-            } else {
-                shooter.setPower(0);
+            }*/
+            if(gamepad1.b){
+                pollen_shooter.setVelocity(shooterTargetTPS);
+            }
+            else{
+                pollen_shooter.setVelocity(0);
+            }
+            if(gamepad1.dpadUpWasPressed()){
+                reset_yaw();
             }
 
-            if (gamepad1.y) {
-                if (aprilTagWebcam.distance_to_raised_hive_red() < 25) {
-                    frontLeftPower = (-0.3);
-                    backLeftPower = (-0.3);
-                    frontRightPower = (-0.3);
-                    backRightPower = (-0.3);
-
-                } else if (aprilTagWebcam.distance_to_raised_hive_red() > 42.126) {
+            if(gamepad1.left_trigger_pressed){
+                if(aprilTagWebcam.apriltagangle(id30) < -5){
                     frontLeftPower = (0.3);
                     backLeftPower = (0.3);
+                    frontRightPower = (-0.3);
+                    backRightPower = (-0.3);
+                }
+                else if(aprilTagWebcam.apriltagangle(id30) > 5 ){
+                    frontLeftPower = (-0.3);
+                    backLeftPower = (-0.3);
                     frontRightPower = (0.3);
                     backRightPower = (0.3);
-
-                } else {
+                }
+                else {
                     frontLeftPower = (0);
                     backLeftPower = (0);
                     frontRightPower = (0);
                     backRightPower = (0);
                 }
 
-                if (gamepad1.left_trigger_pressed) {
-                    if (aprilTagWebcam.apriltagangle(id30) < -5) {
-                        frontLeftPower = (0.3);
-                        backLeftPower = (0.3);
-                        frontRightPower = (-0.3);
-                        backRightPower = (-0.3);
-                    } else if (aprilTagWebcam.apriltagangle(id30) > 5) {
-                        frontLeftPower = (-0.3);
-                        backLeftPower = (-0.3);
-                        frontRightPower = (0.3);
-                        backRightPower = (0.3);
-                    } else {
-                        frontLeftPower = (0);
-                        backLeftPower = (0);
-                        frontRightPower = (0);
-                        backRightPower = (0);
-                    }
-
-                    if (gamepad1.y) {
-                        telemetry.update();
-                    }
-
-                }
-
-
-                // Send calculated power to wheels
-                frontLeftDrive.setPower(frontLeftPower * drive_speed_max);
-                frontRightDrive.setPower(frontRightPower * drive_speed_max);
-                backLeftDrive.setPower(backLeftPower * drive_speed_max);
-                backRightDrive.setPower(backRightPower * drive_speed_max);
-
-                // Show the elapsed game time and wheel power.
-                telemetry.addData("Status", "Run Time: " + runtime.toString());
-                telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
-                telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
-                telemetry.addData("Current Max Speed", "%4.2f", drive_speed_max);
-
-                InterpolatingTreeMap shooterTable = new InterpolatingTreeMap();
-                shooterTable.put(15.0, 220.0);
-                shooterTable.put(42.0, 410.0);
-                shooterTable.put(30.0, 315.0);
-
-                telemetry.addData("InterpolatedValue", "%4.2f", shooterTable.get(35.0) );
-                telemetry.addData("InterpolatedValue", "%4.2f", shooterTable.get(10.0) );
-                telemetry.addData("InterpolatedValue", "%4.2f", shooterTable.get(50.0) );
-
-                telemetry.update();
-
-
             }
+
+
+            // Send calculated power to wheels
+            frontLeftDrive.setPower(frontLeftPower*drive_speed_max);
+            frontRightDrive.setPower(frontRightPower*drive_speed_max);
+            backLeftDrive.setPower(backLeftPower*drive_speed_max);
+            backRightDrive.setPower(backRightPower*drive_speed_max);
+
+            // Show the elapsed game time and wheel power.
+            telemetry.addData("Status", "Run Time: " + runtime.toString());
+            telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
+            telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
+            telemetry.addData("Current Max Speed", "%4.2f", drive_speed_max);
+            telemetry.addData("Target TPS", shooterTargetTPS);
+            telemetry.addData("Actual TPS", pollen_shooter.getVelocity());
+            telemetry.addData("Distance to Blue Hive", aprilTagWebcam.distance_to_raised_hive_blue());
+            telemetry.update();
         }
+    }
+    void reset_yaw(){
+        imu.resetYaw();
+
+        telemetry.addLine("True North Initialized");
+        telemetry.update();
     }
 }

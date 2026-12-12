@@ -1,6 +1,5 @@
-/*package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
+package org.firstinspires.ftc.teamcode.PedroPathing.pedro.TestAutos;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -10,33 +9,35 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name = "Goofy", group = "Autonomous")
-public class Goofy extends LinearOpMode {
+import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
+
+@Autonomous(name = "data_gathering", group = "Autonomous")
+public class data_gathering extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose path1 = poseFactory.of(23.6571, 102.7071, 180);
-    private final Pose path1Control1 = poseFactory.of(1.3143, 71.0476, 0);
-    private final Pose point2 = poseFactory.of(68.0262, 124.0333, 132.5152);
-    private final Pose point2Control1 = poseFactory.of(55.1119, 138.4714, 0);
-    private final Pose point3 = poseFactory.of(54.519, 7.881, 43.9676);
-    private final Pose point3Control1 = poseFactory.of(80.4286, 32.3524, 0);
+    private final Pose start = poseFactory.of(61.5, 15, 90);
+    private final Pose path1 = poseFactory.of(61.5, 15, 90);
+    private final Pose path1Control1 = poseFactory.of(0, 15.7466, 0);
+    private final Pose path1Control2 = poseFactory.of(0, 116.2121, 0);
+    private final Pose path1Control3 = poseFactory.of(23.7636, 141.5, 0);
+    private final Pose path1Control4 = poseFactory.of(82.7608, 140.2347, 0);
+    private final Pose path1Control5 = poseFactory.of(125.6857, 129.8398, 0);
+    private final Pose path1Control6 = poseFactory.of(126.0782, 112.5943, 0);
+    private final Pose path1Control7 = poseFactory.of(140.448, 28.9717, 0);
+    private final Pose path1Control8 = poseFactory.of(109.8362, 17.8102, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3())
+                follow(follower, path1())
         );
     }
 
@@ -68,14 +69,6 @@ public class Goofy extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1Control2, path1Control3, path1Control4, path1Control5, path1Control6, path1Control7, path1Control8, path1).linear(start, path1);
     }
-
-    public Path path2() {
-        return Paths.curve(path1, point2Control1, point2).reverseTangent();
-    }
-
-    public Path path3() {
-        return Paths.curve(point2, point3Control1, point3).reverseTangent();
-    }
-}*/
+}
