@@ -137,12 +137,13 @@ public class BlueTeleop extends LinearOpMode {
         indexer.setDirection(DcMotor.Direction.REVERSE);
         pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        pollen_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        //Info for TrueNorth system, and initial yaw reset
         imu = hardwareMap.get(IMU.class, "imu");
         imu.initialize(new IMU.Parameters(
                 new RevHubOrientationOnRobot(
@@ -180,6 +181,9 @@ public class BlueTeleop extends LinearOpMode {
             if (gamepad1.start && !lastStart) {
                 imu.resetYaw();
             }
+            //Math for TrueNorth system, we are taking the heading and applying sin and cos then
+            //multiplying those values to our motors to make it so that up is always our driver's
+            //forward, right is our driver's right, so on
             lastStart = gamepad1.start;
             double heading = imu.getRobotYawPitchRollAngles()
                     .getYaw(AngleUnit.RADIANS);
@@ -209,22 +213,16 @@ public class BlueTeleop extends LinearOpMode {
                 backRightPower  /= max;
             }
 
-
-
-
-            //Code for Toggling of the Intake
-            if(gamepad1.right_trigger_pressed&&intake_toggled==0){
+            //Code for toggling of the intake
+            if (gamepad1.right_trigger_pressed&&intake_toggled==0) {
                 intake_toggled = 1;
-                if(intake_state == 0){
-                        intake.setPower(1);
-
-                        intake_state = 1;
-                    }else{
-                        intake.setPower(0);
-
-                        intake_state = 0;
+                if (intake_state == 0) {
+                    intake.setPower(1);
+                    intake_state = 1;
+                } else {
+                    intake.setPower(0);
+                    intake_state = 0;
                 }
-
             }
             else if(gamepad1.right_bumper){
                 intake.setPower(-1);
@@ -234,8 +232,6 @@ public class BlueTeleop extends LinearOpMode {
                 intake_toggled = 0;
             }
 
-
-
             //Code for Park Mode (Reduced Speed)
             if (gamepad1.left_stick_button){
                 drive_speed_max = 0.25;
@@ -244,15 +240,14 @@ public class BlueTeleop extends LinearOpMode {
             }
 
             //Shooter Code that should work
-            if(gamepad1.b){
+            if (gamepad1.b) {
                 pollen_shooter.setVelocity(pollenShooterTargetTPS);
-
                 indexer.setPower(0.7);
-            }
-            else{
+            } else {
                 pollen_shooter.setVelocity(-0);
                 indexer.setPower(0);
             }
+
             //Reset True North
             if(gamepad1.dpadUpWasPressed()){
                 reset_yaw();
@@ -262,6 +257,7 @@ public class BlueTeleop extends LinearOpMode {
                 indexer.setPower(-0.8);
                 pollen_shooter.setVelocity(-600);
             }
+
             //Code for Flower Extractor
             if(gamepad1.left_bumper){
                 left_servo.setPosition(leftservopos);
@@ -273,10 +269,11 @@ public class BlueTeleop extends LinearOpMode {
                 right_servo.setPosition(0);
             }
 
-
             //Code for Auto Alignment and Auto Distance from Hive BLUE
             if(gamepad1.left_trigger_pressed){
-                if(aprilTagWebcam.distance_to_raised_hive_blue() == -1 || aprilTagWebcam.angle_to_raised_hive_blue() == -1){
+                if(aprilTagWebcam.distance_to_raised_hive_blue() == -1 ||
+                        aprilTagWebcam.angle_to_raised_hive_blue() == -1){
+
                     //Do nothing but prevent everything else from occurring
                 }
                 else if(aprilTagWebcam.angle_to_raised_hive_blue() < -4){
@@ -310,12 +307,12 @@ public class BlueTeleop extends LinearOpMode {
 
             }
 
-
             // Set Calculated Wheel Power
             frontLeftDrive.setPower(frontLeftPower*drive_speed_max);
             frontRightDrive.setPower(frontRightPower*drive_speed_max);
             backLeftDrive.setPower(backLeftPower*drive_speed_max);
             backRightDrive.setPower(backRightPower*drive_speed_max);
+
             //Telemetry Yayyyyy
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
