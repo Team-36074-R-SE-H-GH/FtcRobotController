@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -30,6 +31,7 @@ import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.REVERSE;
 
 @Autonomous(
         name = "DownThroughHive",
@@ -47,8 +49,10 @@ public class DownThroughHive extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+
+
     // Shooter target velocity
-    public static double pollenShooterTargetTPS = 1580;
+    public static double pollenShooterTargetTPS = 1360;
 
     // Starting position
     private final Pose start =
@@ -59,7 +63,7 @@ public class DownThroughHive extends LinearOpMode {
             poseFactory.of(57.9116, 125.1263, 90);
 
     private final Pose point2 =
-            poseFactory.of(46.9568, 127.4685, 90);
+            poseFactory.of(46.9568, 130.4685, 90);
 
     private final Pose point2Control1 =
             poseFactory.of(47.2556, 86.3117, 0);
@@ -127,7 +131,7 @@ public class DownThroughHive extends LinearOpMode {
                                         < 50
                         ),
 
-                WaitMilliseconds(500),
+                WaitMilliseconds(1250),
 
                 // Feed balls into shooter
                 runIndexerBackward(),
@@ -162,9 +166,9 @@ public class DownThroughHive extends LinearOpMode {
 
                 moveflowerthingdown(),
 
-                moveflowerthingup(),
-
                 follow(follower, path2()),
+
+                moveflowerthingup(),
 
                 follow(follower, path3()),
 
@@ -223,6 +227,8 @@ public class DownThroughHive extends LinearOpMode {
         pollen_shooter.setMode(
                 DcMotor.RunMode.RUN_USING_ENCODER
         );
+
+        pollen_shooter.setDirection(REVERSE);
 
         // Initialize PedroPathing
         follower = Constants.create(hardwareMap);
