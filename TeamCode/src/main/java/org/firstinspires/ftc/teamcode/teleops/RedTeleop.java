@@ -253,6 +253,7 @@ public class RedTeleop extends LinearOpMode {
                 reset_yaw();
             }
 
+            //Reverse indexer and pollen shoota
             if(gamepad1.dpad_right){
                 indexer.setPower(-0.8);
                 pollen_shooter.setVelocity(-600);
