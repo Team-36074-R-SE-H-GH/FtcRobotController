@@ -248,7 +248,7 @@ public class DownThroughHive extends LinearOpMode {
         }
 
         // Start intake after autonomous begins
-        intake.setPower(0.7);
+
 
         // Start auto
         schedule(autoRoutine());
@@ -256,6 +256,7 @@ public class DownThroughHive extends LinearOpMode {
         while (opModeIsActive()) {
 
             follower.update();
+            intake.setPower(0.7);
 
             Scheduler.execute();
 

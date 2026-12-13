@@ -193,7 +193,7 @@ public class UpAroundHive extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         left_servo = hardwareMap.get(Servo.class, "left_servo");
         right_servo = hardwareMap.get(Servo.class, "right_servo");
-        intake.setPower(0.7);
+        //intake.setPower(0.7);
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -211,6 +211,7 @@ public class UpAroundHive extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            intake.setPower(0.7);
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
