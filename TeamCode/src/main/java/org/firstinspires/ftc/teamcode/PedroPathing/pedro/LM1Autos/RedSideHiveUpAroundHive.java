@@ -14,6 +14,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,6 +22,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import org.firstinspires.ftc.teamcode.AprilTagWebcam;
+@Disabled
 
 @Autonomous(name = "RedSideHiveUpAroundHive", group = "Autonomous")
 public class RedSideHiveUpAroundHive extends LinearOpMode {

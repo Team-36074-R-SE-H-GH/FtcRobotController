@@ -92,7 +92,7 @@ public class RedTeleop extends LinearOpMode {
     private DcMotor indexer = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    public static double pollenShooterTargetTPS = 1360;
+    public static double pollenShooterTargetTPS = 1380;
     public static double leftservopos = 0.4;
     public static double rightservopos = 0.6;
 
@@ -305,14 +305,14 @@ public class RedTeleop extends LinearOpMode {
                     backRightPower = (0.3);
                     sleep(10);
                 }
-                else if(aprilTagWebcam.distance_to_raised_hive_red() > 51){
+                else if(aprilTagWebcam.distance_to_raised_hive_red() > 54){
                     frontLeftPower = (-0.3);
                     backLeftPower = (-0.3);
                     frontRightPower = (-0.3);
                     backRightPower = (-0.3);
                     sleep(10);
                 }
-                else if(aprilTagWebcam.distance_to_raised_hive_red() < 49) {
+                else if(aprilTagWebcam.distance_to_raised_hive_red() < 52) {
                     frontLeftPower = (0.3);
                     backLeftPower = (0.3);
                     frontRightPower = (0.3);
