@@ -11,6 +11,7 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.repeat;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -38,21 +39,21 @@ public class UpAroundHive extends LinearOpMode {
     private DcMotor intake = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    private final double targettps = 1510;
+    private final double targettps = 1480;
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
 
     private final Pose start = poseFactory.of(56, 8, 270);
-    private final Pose path1 = poseFactory.of(30.8952, 44.6024, 180);
-    private final Pose point2 = poseFactory.of(8.8655, 44.4264, 180);
+    private final Pose path1 = poseFactory.of(30.8952, 40.6024, 180);
+    private final Pose point2 = poseFactory.of(9.5, 40.4264, 180);
     private final Pose point3Start = poseFactory.of(8.8655, 44.4264, 180);
     private final Pose point3 = poseFactory.of(52.5864, 113.13, 90);
     private final Pose point3Control1 = poseFactory.of(48.8023, 37.8203, 0);
     private final Pose point3Control2 = poseFactory.of(0, 128.0737, 0);
     private final Pose point4 = poseFactory.of(52.7893, 124.6221, 90);
-    private final Pose point5 = poseFactory.of(-5, 119.1022, 90);
+    private final Pose point5 = poseFactory.of(2, 110.1022, 90);
     private final Pose point5Control1 = poseFactory.of(48.5105, 103.4364, 0);
 
     // Autonomous routine
@@ -115,7 +116,7 @@ public class UpAroundHive extends LinearOpMode {
                     timer.reset();
                 }
             })
-                .setDone(() -> timer.seconds() >= 1);
+                .setDone(() -> timer.seconds() >= 0.7);
     }
     public Command wait_until_tippedra() {
         boolean[] is_down = {false};
@@ -157,6 +158,15 @@ public class UpAroundHive extends LinearOpMode {
                 .requiring(seconds);
 
     }
+    public Command shoot_balls() {
+        return sequential(
+
+                wait_until_speed(),
+                runIndexerForward(),
+                wait_time(0.5),
+                stopIndexer()
+                );
+    }
 
 
 
@@ -164,17 +174,19 @@ public class UpAroundHive extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 startPollenShooter(),
-                wait_until_speed(),
-                runIndexerForward(),
-                wait_time(6),
+                shoot_balls(),
+                shoot_balls(),
+                shoot_balls(),
+                shoot_balls(),
                 follow(follower, path1()),
                 moveflowerthingdown(),
+                runIndexerForward(),
                 wait_time(1),
                 race(
                     follow(follower, path2()),
-                    wait_time(2)
+                    wait_time(1.25)
                 ),
-                wait_time(3),
+                wait_time(1),
                 stopIndexer(),
                 moveflowerthingup(),
                 follow(follower, path3()),
