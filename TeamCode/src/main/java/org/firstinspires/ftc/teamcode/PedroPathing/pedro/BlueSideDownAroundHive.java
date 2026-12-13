@@ -43,13 +43,12 @@ public class BlueSideDownAroundHive extends LinearOpMode {
     private final Pose start = poseFactory.of(80.9764, 8.7961, 270);
     private final Pose path1 = poseFactory.of(80.7859, 14.6487, 270);
     private final Pose point2Start = poseFactory.of(80.7859, 14.6487, -90);
-    private final Pose point2 = poseFactory.of(94.6319, 20.9322, -90);
-    private final Pose point3 = poseFactory.of(94.7609, 16.6247, -88.2853);
-    private final Pose point4Start = poseFactory.of(94.7609, 16.6247, -90);
+    private final Pose point2 = poseFactory.of(94.8309, 28.7933, -90);
+    private final Pose point3 = poseFactory.of(94.2633, 13.938, -92.1881);
+    private final Pose point4Start = poseFactory.of(94.2633, 13.938, -90);
     private final Pose point4 = poseFactory.of(83.5618, 129.3459, 90);
     private final Pose point4Control1 = poseFactory.of(141.5, 100.3038, 0);
     private final Pose point5 = poseFactory.of(132.5877, 52.4564, 122.5222);
-
 
     // Autonomous routine
     public Command runIndexerForward() {
