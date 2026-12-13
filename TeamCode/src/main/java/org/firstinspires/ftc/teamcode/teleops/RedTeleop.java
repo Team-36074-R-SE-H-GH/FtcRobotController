@@ -42,9 +42,12 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.AprilTagWebcam;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.*;
+import static org.firstinspires.ftc.teamcode.SharedCode.shoot;
 
-
-
+import org.firstinspires.ftc.teamcode.SharedCode;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 /*
@@ -104,6 +107,7 @@ public class RedTeleop extends LinearOpMode {
     public void runOpMode() {
         double max;
         aprilTagWebcam.init(hardwareMap, telemetry);
+        Scheduler.reset();
 
 
         // Initialize the hardware variables. Note that the strings used here must correspond
@@ -153,6 +157,9 @@ public class RedTeleop extends LinearOpMode {
         ));
         reset_yaw();
 
+        boolean shooting = false;
+        boolean shooterOn = false;
+
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -164,6 +171,7 @@ public class RedTeleop extends LinearOpMode {
 
         waitForStart();
         runtime.reset();
+        Scheduler.schedule(shoot(pollen_shooter,indexer));
 
         boolean lastStart = false;
 
@@ -200,8 +208,6 @@ public class RedTeleop extends LinearOpMode {
             double backLeftPower = (rotY - rotX + rx) / denominator;
             double frontRightPower = (rotY - rotX - rx) / denominator;
             double backRightPower = (rotY + rotX - rx) / denominator;
-
-
             max = Math.max(abs(frontLeftPower), abs(frontRightPower));
             max = Math.max(max, abs(backLeftPower));
             max = Math.max(max, abs(backRightPower));
@@ -240,12 +246,20 @@ public class RedTeleop extends LinearOpMode {
             }
 
             //Shooter Code that should work
-            if (gamepad1.b) {
-                pollen_shooter.setVelocity(pollenShooterTargetTPS);
-                indexer.setPower(0.7);
-            } else {
-                pollen_shooter.setVelocity(-0);
-                indexer.setPower(0);
+            if (gamepad1.b&&shooting == false){
+                shooting = true;
+                if (!shooterOn) {
+                    shooterOn = true;
+                    Scheduler.execute();
+                }
+                else {
+                    shooterOn = false;
+                    pollen_shooter.setPower(0);
+                    Scheduler.reset();
+                    schedule(shoot(pollen_shooter,indexer));
+                }
+            }else if (!gamepad1.b){
+                shooting = false;
             }
 
             //Reset True North
