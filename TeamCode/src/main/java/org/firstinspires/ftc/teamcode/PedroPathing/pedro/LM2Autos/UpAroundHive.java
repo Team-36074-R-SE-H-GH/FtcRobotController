@@ -10,6 +10,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -110,14 +111,11 @@ public class UpAroundHive extends LinearOpMode {
         return Command.build()
             .setStart(() -> timer.reset())
             .setExecute(() -> {
-                if(abs(pollen_shooter.getVelocity()-targettps) >= 10){
+                if(abs(pollen_shooter.getVelocity()-targettps) >= 35){
                     timer.reset();
                 }
             })
-                .setDone(() -> timer.seconds() >= 1.5);
-
-
-
+                .setDone(() -> timer.seconds() >= 1);
     }
     public Command wait_until_tippedra() {
         boolean[] is_down = {false};
@@ -172,7 +170,10 @@ public class UpAroundHive extends LinearOpMode {
                 follow(follower, path1()),
                 moveflowerthingdown(),
                 wait_time(1),
-                follow(follower, path2()),
+                race(
+                    follow(follower, path2()),
+                    wait_time(2)
+                ),
                 wait_time(3),
                 stopIndexer(),
                 moveflowerthingup(),
@@ -217,6 +218,7 @@ public class UpAroundHive extends LinearOpMode {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("Motor Speed: ", pollen_shooter.getVelocity());
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
