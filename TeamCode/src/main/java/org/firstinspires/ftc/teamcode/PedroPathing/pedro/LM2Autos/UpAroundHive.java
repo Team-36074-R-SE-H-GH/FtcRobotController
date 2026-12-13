@@ -9,8 +9,11 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import static java.lang.Math.abs;
 
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -103,6 +106,20 @@ public class UpAroundHive extends LinearOpMode {
                 })
                 .setDone(() -> is_down[0]);
     }
+    public Command wait_until_speed(){
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+            .setStart(() -> timer.reset())
+            .setExecute(() -> {
+                if(abs(pollen_shooter.getVelocity()-targettps) >= 10){
+                    timer.reset();
+                }
+            })
+                .setDone(() -> timer.seconds() >= 0.5);
+
+
+
+    }
     public Command wait_until_tippedra() {
         boolean[] is_down = {false};
 
@@ -145,10 +162,12 @@ public class UpAroundHive extends LinearOpMode {
     }
 
 
+
+
     public Command autoRoutine() {
         return sequential(
                 startPollenShooter(),
-                wait_time(1.5),
+                wait_until_speed(),
                 runIndexerForward(),
                 wait_time(6),
                 follow(follower, path1()),
