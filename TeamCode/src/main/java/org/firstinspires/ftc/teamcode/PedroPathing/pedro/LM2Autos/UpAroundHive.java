@@ -47,13 +47,12 @@ public class UpAroundHive extends LinearOpMode {
     private final Pose path1 = poseFactory.of(30.8952, 44.6024, 180);
     private final Pose point2 = poseFactory.of(8.8655, 44.4264, 180);
     private final Pose point3Start = poseFactory.of(8.8655, 44.4264, 180);
-    private final Pose point3 = poseFactory.of(57.502, 113.3056, 90);
+    private final Pose point3 = poseFactory.of(52.5864, 113.13, 90);
     private final Pose point3Control1 = poseFactory.of(48.8023, 37.8203, 0);
     private final Pose point3Control2 = poseFactory.of(0, 128.0737, 0);
-    private final Pose point4 = poseFactory.of(57.8805, 124.0954, 90);
-    private final Pose point5 = poseFactory.of(3.5854, 114.6262, 90);
+    private final Pose point4 = poseFactory.of(52.7893, 124.6221, 90);
+    private final Pose point5 = poseFactory.of(-5, 119.1022, 90);
     private final Pose point5Control1 = poseFactory.of(48.5105, 103.4364, 0);
-
 
     // Autonomous routine
     public Command runIndexerForward() {
