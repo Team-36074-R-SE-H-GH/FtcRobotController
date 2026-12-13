@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.PedroPathing.pedro;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -9,44 +9,46 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
 import org.firstinspires.ftc.teamcode.AprilTagWebcam;
-
+import org.firstinspires.ftc.teamcode.PedroPathing.pedro.Constants;
+@Configurable
 @Autonomous(name = "BlueSideDownAroundHive", group = "Autonomous")
 public class BlueSideDownAroundHive extends LinearOpMode {
 
     private Follower follower;
     private DcMotorEx pollen_shooter = null;
-    private DcMotor indexer = null;
+    private DcMotor indexer;
     private DcMotor intake = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-
+    private final double targettps = 1510;
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
+
 
     private final Pose start = poseFactory.of(80.9764, 8.7961, 270);
     private final Pose path1 = poseFactory.of(80.7859, 14.6487, 270);
     private final Pose point2Start = poseFactory.of(80.7859, 14.6487, -90);
     private final Pose point2 = poseFactory.of(94.6319, 20.9322, -90);
-    private final Pose point3 = poseFactory.of(94.5618, 12.4454, -90.473);
-    private final Pose point4Start = poseFactory.of(94.5618, 12.4454, -90);
-    private final Pose point4 = poseFactory.of(83.5618, 129.3459, -90);
+    private final Pose point3 = poseFactory.of(94.7609, 16.6247, -88.2853);
+    private final Pose point4Start = poseFactory.of(94.7609, 16.6247, -90);
+    private final Pose point4 = poseFactory.of(83.5618, 129.3459, 90);
     private final Pose point4Control1 = poseFactory.of(141.5, 100.3038, 0);
-    private final Pose point5 = poseFactory.of(130.516, 51.3643, 121.0529);
+    private final Pose point5 = poseFactory.of(132.5877, 52.4564, 122.5222);
 
 
     // Autonomous routine
@@ -57,15 +59,15 @@ public class BlueSideDownAroundHive extends LinearOpMode {
                 .setDone(() -> true);
 
     }
-    public Command runIndexerBackward() {
+    public Command stopIndexer() {
 
         return Command.build()
-                .setStart(() -> indexer.setPower(0.8))
+                .setStart(() -> indexer.setPower(0))
                 .setDone(() -> true);
     }
     public Command startPollenShooter(){
         return Command.build()
-                .setStart(() -> pollen_shooter.setVelocity(1680))
+                .setStart(() -> pollen_shooter.setVelocity(targettps))
                 .setDone(() -> true);
     }
     public Command stopPollenShooter(){
@@ -135,37 +137,32 @@ public class BlueSideDownAroundHive extends LinearOpMode {
     public Command wait_time(double seconds){
         ElapsedTime timer = new ElapsedTime();
         return Command.build()
+                .setStart(()-> timer.reset())
                 .setDone(() -> timer.seconds() >= seconds)
                 .requiring(seconds);
 
     }
 
 
-
     public Command autoRoutine() {
         return sequential(
                 wait_until_tippedba(),
                 startPollenShooter(),
-                wait_time(4),
+                wait_time(7),
                 runIndexerForward(),
                 wait_time(6),
                 stopPollenShooter(),
                 follow(follower, path1()),
                 follow(follower, path2()),
-                moveflowerthingdown(),
                 wait_time(3),
-                race(
-                        follow(follower, path3()),
-                        wait_time(1)
-                ),
-                follow(follower, path4()),
+                moveflowerthingdown(),
+                wait_time(2),
+                follow(follower, path3()),
+                wait_time(3),
                 moveflowerthingup(),
-                wait_until_tippedbs(),
-                startPollenShooter(),
-                wait_time(4),
+                follow(follower, path4()),
                 runIndexerForward(),
-                wait_time(7),
-                stopPollenShooter(),
+                wait_time(6),
                 follow(follower, path5())
         );
     }
@@ -186,9 +183,12 @@ public class BlueSideDownAroundHive extends LinearOpMode {
         aprilTagWebcam.update();
         pollen_shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollen_shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //indexer.setDirection(DcMotor.Direction.REVERSE);
+        pollen_shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         left_servo.setPosition(1);
         right_servo.setPosition(0);
+        waitForStart();
+        schedule(autoRoutine());
+
         waitForStart();
         schedule(autoRoutine());
 
@@ -208,8 +208,6 @@ public class BlueSideDownAroundHive extends LinearOpMode {
             telemetry.update();
         }
     }
-
-
     public Path path1() {
         return Paths.line(start, path1).linear(start, path1);
     }
