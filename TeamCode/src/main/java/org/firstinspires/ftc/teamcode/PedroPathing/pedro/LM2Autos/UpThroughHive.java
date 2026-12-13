@@ -67,7 +67,7 @@ public class UpThroughHive extends LinearOpMode{
                 })
                 .setDone(()-> flywheelTimer.milliseconds() >= 1000)
                 .setEnd(endCondition-> {
-                    pollen_shooter.setVelocity(-idealPower);
+                    pollen_shooter.setVelocity(idealPower);
                 })
                 .requiring(pollen_shooter);}
 
@@ -184,7 +184,9 @@ public class UpThroughHive extends LinearOpMode{
 
     public Command autoRoutine(){
         return sequential(
-                shoot(1500),
+                readyFlywheel(1500),
+                wait_time(1),
+                runIndexer(),
                 wait_time(6),
                 stopPollenShooter(),
                 follow(follower,path1()),
@@ -193,7 +195,9 @@ public class UpThroughHive extends LinearOpMode{
                 follow(follower,path2()),
                 wait_time(2.5),
                 movewhileflowerthingup(),
-                shoot(1500),
+                readyFlywheel(1500),
+                wait_time(1),
+                runIndexer(),
                 wait_time(6),
                 stopPollenShooter(),
                 stopPollenShooter(),
@@ -229,6 +233,7 @@ public class UpThroughHive extends LinearOpMode{
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("hello everyone","is this thing on");
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -238,7 +243,6 @@ public class UpThroughHive extends LinearOpMode{
             telemetry.update();
         }
     }
-
 }
 
 
