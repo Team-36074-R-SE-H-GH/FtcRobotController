@@ -114,7 +114,7 @@ public class UpAroundHive extends LinearOpMode {
                     timer.reset();
                 }
             })
-                .setDone(() -> timer.seconds() >= 0.5);
+                .setDone(() -> timer.seconds() >= 1.5);
 
 
 
