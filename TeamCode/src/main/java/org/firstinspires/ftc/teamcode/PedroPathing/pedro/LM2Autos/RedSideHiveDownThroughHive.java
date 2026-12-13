@@ -1,4 +1,4 @@
-/**
+/*
 
 /*  This auto is for the red side, When the robot starts on the hive up side, and faces away
 and the robot shoots, then gets flower closest to it and goes to the other side to shoot
@@ -330,4 +330,4 @@ public class RedSideHiveDownThroughHive extends LinearOpMode {
     }
 
 }
-**/
+*/

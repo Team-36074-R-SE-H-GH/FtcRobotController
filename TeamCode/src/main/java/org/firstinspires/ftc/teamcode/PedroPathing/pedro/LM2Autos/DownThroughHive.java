@@ -52,7 +52,7 @@ public class DownThroughHive extends LinearOpMode {
 
 
     // Shooter target velocity
-    public static double pollenShooterTargetTPS = 1355.5;
+    public static double pollenShooterTargetTPS = 1363.5;
 
     // Starting position
     private final Pose start =
@@ -63,7 +63,7 @@ public class DownThroughHive extends LinearOpMode {
             poseFactory.of(57.9116, 125.1263, 90);
 
     private final Pose point2 =
-            poseFactory.of(46.9568, 131.7685, 90);
+            poseFactory.of(46.9568, 130.7685, 98);
 
     private final Pose point2Control1 =
             poseFactory.of(47.2556, 86.3117, 0);
@@ -86,9 +86,7 @@ public class DownThroughHive extends LinearOpMode {
     // Wait command
 
     public Command WaitMilliseconds(long milliseconds) {
-
         ElapsedTime timer = new ElapsedTime();
-
         return Command.build()
                 .setStart(() -> timer.reset())
                 .setDone(() -> timer.milliseconds() >= milliseconds);
@@ -97,7 +95,6 @@ public class DownThroughHive extends LinearOpMode {
     // Indexer forward
 
     public Command runIndexerForward() {
-
         return Command.build()
                 .setStart(() -> indexer.setPower(0.8))
                 .setDone(() -> true);
@@ -105,38 +102,49 @@ public class DownThroughHive extends LinearOpMode {
     }
     //indexer backward
     public Command runIndexerBackward() {
-
         return Command.build()
                 .setStart(() -> indexer.setPower(-0.8))
-                .setDone(() -> true);}
-
+                .setDone(() -> true);
+    }
+    //turn indexer off (it's pretty obvious man)
+    public Command turnIndexerOff() {
+        return Command.build()
+                .setStart(() -> indexer.setPower(0))
+                .setDone(() -> true);
+    }
 
     // Shoot command
 
     public Command ShootBall() {
-
         return sequential(
-
                 // Start shooter
                 Command.build()
                         .setStart(() ->
                                 pollen_shooter.setVelocity(
-                                        pollenShooterTargetTPS
+                                        pollenShooterTargetTPS+30
                                 )
                         )
                         // Allow shooter to reach speed
-                        .setDone(() ->
-                                Math.abs(pollenShooterTargetTPS
-                                        - pollen_shooter.getVelocity())
-                                        < 50
-                        ),
+                        .setDone(() -> true),
+//                        .setDone(() ->
+//                                Math.abs(pollenShooterTargetTPS+10
+//                                        - pollen_shooter.getVelocity())
+//                                        < 40
+//                        );
 
-                WaitMilliseconds(3000),
+                WaitMilliseconds(2500),
 
-                // Feed balls into shooter
+                // Feed balls into shooter (intentionally backwards)
                 runIndexerBackward(),
 
-                WaitMilliseconds(3500),
+                Command.build()
+                                .setStart(() ->
+                                        pollen_shooter.setVelocity(
+                                                pollenShooterTargetTPS
+                                        ))
+                .setDone(() -> true),
+
+                WaitMilliseconds(2000),
 
                 // Turn shooter off
                 Command.build()
@@ -145,37 +153,25 @@ public class DownThroughHive extends LinearOpMode {
                         )
                         .setDone(() -> true),
 
-                // Reverse indexer
-                runIndexerForward()
+                // turn off indexer
+                turnIndexerOff()
 
         );
     }
 
-
     // Auto routine
 
     public Command autoRoutine() {
-
         return sequential(
-
                 follow(follower, path1()),
-
                 WaitMilliseconds(100),
-
                 ShootBall(),
-
                 moveflowerthingdown(),
-
                 follow(follower, path2()),
-
-                WaitMilliseconds(1500),
-
+                WaitMilliseconds(1000),
                 ShootBall(),
-
                 moveflowerthingup(),
-
                 follow(follower, path3()),
-
                 follow(follower, path4())
 
         );
