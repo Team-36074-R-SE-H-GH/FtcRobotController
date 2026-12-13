@@ -9,8 +9,11 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import static java.lang.Math.abs;
 
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -44,13 +47,12 @@ public class UpAroundHive extends LinearOpMode {
     private final Pose path1 = poseFactory.of(30.8952, 44.6024, 180);
     private final Pose point2 = poseFactory.of(8.8655, 44.4264, 180);
     private final Pose point3Start = poseFactory.of(8.8655, 44.4264, 180);
-    private final Pose point3 = poseFactory.of(57.502, 113.3056, 90);
+    private final Pose point3 = poseFactory.of(52.5864, 113.13, 90);
     private final Pose point3Control1 = poseFactory.of(48.8023, 37.8203, 0);
     private final Pose point3Control2 = poseFactory.of(0, 128.0737, 0);
-    private final Pose point4 = poseFactory.of(57.8805, 124.0954, 90);
-    private final Pose point5 = poseFactory.of(3.5854, 114.6262, 90);
+    private final Pose point4 = poseFactory.of(52.7893, 124.6221, 90);
+    private final Pose point5 = poseFactory.of(-5, 119.1022, 90);
     private final Pose point5Control1 = poseFactory.of(48.5105, 103.4364, 0);
-
 
     // Autonomous routine
     public Command runIndexerForward() {
@@ -103,6 +105,20 @@ public class UpAroundHive extends LinearOpMode {
                 })
                 .setDone(() -> is_down[0]);
     }
+    public Command wait_until_speed(){
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+            .setStart(() -> timer.reset())
+            .setExecute(() -> {
+                if(abs(pollen_shooter.getVelocity()-targettps) >= 10){
+                    timer.reset();
+                }
+            })
+                .setDone(() -> timer.seconds() >= 0.5);
+
+
+
+    }
     public Command wait_until_tippedra() {
         boolean[] is_down = {false};
 
@@ -145,10 +161,12 @@ public class UpAroundHive extends LinearOpMode {
     }
 
 
+
+
     public Command autoRoutine() {
         return sequential(
                 startPollenShooter(),
-                wait_time(1.5),
+                wait_until_speed(),
                 runIndexerForward(),
                 wait_time(6),
                 follow(follower, path1()),
@@ -175,7 +193,7 @@ public class UpAroundHive extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         left_servo = hardwareMap.get(Servo.class, "left_servo");
         right_servo = hardwareMap.get(Servo.class, "right_servo");
-        intake.setPower(0.7);
+        //intake.setPower(0.7);
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -193,6 +211,7 @@ public class UpAroundHive extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            intake.setPower(0.7);
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
