@@ -67,7 +67,7 @@ public class UpThroughHive extends LinearOpMode{
                 })
                 .setDone(()-> flywheelTimer.milliseconds() >= 1000)
                 .setEnd(endCondition-> {
-                    pollen_shooter.setVelocity(idealPower);
+                    pollen_shooter.setVelocity(targettps);
                 })
                 .requiring(pollen_shooter);}
 

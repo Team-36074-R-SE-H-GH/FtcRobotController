@@ -63,7 +63,7 @@ public class DownThroughHive extends LinearOpMode {
             poseFactory.of(57.9116, 125.1263, 90);
 
     private final Pose point2 =
-            poseFactory.of(46.9568, 131.7685, 90);
+            poseFactory.of(46.9568, 131.7685, 80);
 
     private final Pose point2Control1 =
             poseFactory.of(47.2556, 86.3117, 0);
