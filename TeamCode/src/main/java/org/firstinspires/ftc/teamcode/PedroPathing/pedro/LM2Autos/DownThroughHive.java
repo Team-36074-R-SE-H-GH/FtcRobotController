@@ -170,6 +170,8 @@ public class DownThroughHive extends LinearOpMode {
 
                 WaitMilliseconds(1500),
 
+                ShootBall(),
+
                 moveflowerthingup(),
 
                 follow(follower, path3()),
