@@ -52,7 +52,7 @@ public class DownThroughHive extends LinearOpMode {
 
 
     // Shooter target velocity
-    public static double pollenShooterTargetTPS = 1360;
+    public static double pollenShooterTargetTPS = 1355.5;
 
     // Starting position
     private final Pose start =
@@ -63,7 +63,7 @@ public class DownThroughHive extends LinearOpMode {
             poseFactory.of(57.9116, 125.1263, 90);
 
     private final Pose point2 =
-            poseFactory.of(46.9568, 130.4685, 90);
+            poseFactory.of(46.9568, 131.7685, 90);
 
     private final Pose point2Control1 =
             poseFactory.of(47.2556, 86.3117, 0);
@@ -131,7 +131,7 @@ public class DownThroughHive extends LinearOpMode {
                                         < 50
                         ),
 
-                WaitMilliseconds(1250),
+                WaitMilliseconds(3000),
 
                 // Feed balls into shooter
                 runIndexerBackward(),
@@ -167,6 +167,8 @@ public class DownThroughHive extends LinearOpMode {
                 moveflowerthingdown(),
 
                 follow(follower, path2()),
+
+                WaitMilliseconds(1500),
 
                 moveflowerthingup(),
 
