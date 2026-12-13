@@ -35,15 +35,13 @@ public class SharedCode {
         return Command.build()
                 .setStart(() -> {
                     flywheelTimer.reset();
-                })
-                .setExecute(() -> {
                     shooterTable.put(15.0, 1500.0);
                     shooterTable.put(42.0, 1500.0);
                     shooterTable.put(30.0, 1500.0);
                 })
                 .setDone(()-> flywheelTimer.milliseconds() >= 100)
                 .setEnd(endCondition-> {
-                    pollen_shooter.setVelocity(shooterTable.get(30));
+                    pollen_shooter.setVelocity(shooterTable.get(30.0));
                 })
                 .requiring(pollen_shooter);}
 
@@ -53,7 +51,7 @@ public class SharedCode {
                 .setStart(() -> {
                     indexerTimer.reset();
                     indexer.setPower(1.0);})
-                .setDone(() ->  indexerTimer.milliseconds() >= 800)
+                .setDone(() ->  indexerTimer.milliseconds() >= 1800)
                 .setEnd(endCondition -> indexer.setPower(-1.0))
                 .requiring(indexer);
     }

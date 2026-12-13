@@ -10,6 +10,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -37,27 +38,27 @@ public class UpThroughHive extends LinearOpMode{
     private DcMotor intake = null;
     private Servo left_servo = null;
     private Servo right_servo = null;
-    private final double targettps = 1510;
+    private final double targettps = 1400;
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose path1 = poseFactory.of(47.6386, 112.9674, 90);
+    private final Pose start = poseFactory.of(56, 8, 270);
+    private final Pose path1 = poseFactory.of(47.6386, 112.9674, 270);
     private final Pose path1Control1 = poseFactory.of(75.9701, 114.8086,0);
-    private final Pose path1Segment1Heading = poseFactory.of(47.6386, 112.9674, 270);
-    private final Pose path1Segment2Start = poseFactory.of(47.6386, 112.9674, 270);
+    private final Pose path1Segment1Heading = poseFactory.of(47.6386, 112.9674, 90);
+    private final Pose path1Segment2Start = poseFactory.of(47.6386, 112.9674, 90);
     private final Pose path1Segment2End = poseFactory.of(47.6386, 112.9674, 90);
     private final Pose path1Segment3Start = poseFactory.of(47.6386, 112.9674, 90);
     private final Pose path1Segment3End = poseFactory.of(47.6386, 112.9674, 90);
     private final Pose point2 = poseFactory.of(47.7244, 127.4049, 90);
     private final Pose point3 = poseFactory.of(59.0495, 133.1911, 90);
     private final Pose point3Control1 = poseFactory.of(59.7889, 103.6521, 0);
-    private final Pose point4 = poseFactory.of(12.613, 119.2656, 0);
+    private final Pose point4 = poseFactory.of(12.613, 119.2656, 180);
     private final Pose point4Control1 = poseFactory.of(72.4888, 119.5707, 0);
     private final Pose point4Segment1Start = poseFactory.of(12.613, 119.2656, 90);
     private final Pose point4Segment1End = poseFactory.of(12.613, 119.2656, 90);
     private final Pose point4Segment2Start = poseFactory.of(12.613, 119.2656, 90);
-    private final Pose point4Segment2End = poseFactory.of(12.613, 119.2656, 0);
+    private final Pose point4Segment2End = poseFactory.of(12.613, 119.2656, 180);
 
     public Command readyFlywheel(double idealPower) /* runs the flywheel after a delay so the ball can go down a bit before going up*/ {
         ElapsedTime flywheelTimer = new ElapsedTime();
@@ -147,7 +148,7 @@ public class UpThroughHive extends LinearOpMode{
                 .setDone(() -> is_down[0]);
     }
     public Command movewhileflowerthingup(){
-        return sequential(
+        return parallel(
                 follow(follower,path3()),
                 moveflowerthingup()
         );
@@ -185,18 +186,18 @@ public class UpThroughHive extends LinearOpMode{
     public Command autoRoutine(){
         return sequential(
                 readyFlywheel(1500),
-                wait_time(1),
                 runIndexer(),
                 wait_time(6),
                 stopPollenShooter(),
                 follow(follower,path1()),
                 moveflowerthingdown(),
                 wait_time(0.5),
-                follow(follower,path2()),
-                wait_time(2.5),
+                race(
+                        follow(follower,path2()),
+                        wait_time(3)
+                ),
                 movewhileflowerthingup(),
                 readyFlywheel(1500),
-                wait_time(1),
                 runIndexer(),
                 wait_time(6),
                 stopPollenShooter(),
